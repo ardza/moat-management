@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Moat Management</title>
+<meta name="description" content="A one-thumb card-driven tower defense.">
+<meta name="theme-color" content="#0c0e20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moat Mgmt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;background:#0c0e20;overflow:hidden;overscroll-behavior:none;touch-action:none;position:fixed;width:100%;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+  #c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+  #safe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden}
+  #ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,8,22,.9);touch-action:pan-y;
+      padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  #ui.on{display:flex}
+  .panel{width:min(94vw,440px);max-height:96%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 14px;text-align:center}
+  .panel.scroll{overflow-y:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;touch-action:pan-y;max-height:100%;padding-top:22px}
+  .panel.title{gap:14px}
+  .logo{font-weight:900;font-size:clamp(34px,11vw,56px);line-height:.95;letter-spacing:1px;white-space:pre-line;color:#ffd24a;
+        text-shadow:0 4px 0 #8a5a00,0 8px 24px rgba(255,170,0,.35)}
+  .tag{color:#c8d0f0;font-size:15px;max-width:30ch;line-height:1.35}
+  h2{margin:0;font-size:28px;color:#ffd24a;letter-spacing:.5px}
+  h2.red{color:#ff6a6a}
+  p{margin:0;color:#d8def6;line-height:1.4;font-size:15px}
+  .stats{color:#aab6e8;font-size:14px;font-weight:600}
+  .stats.dim{color:#6f7db0;font-size:12px}
+  .btn{appearance:none;border:0;border-radius:18px;font:inherit;font-weight:900;color:#2a1c00;background:linear-gradient(#ffe27a,#ffb82a);
+       box-shadow:0 5px 0 #a86a00,0 10px 20px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a86a00}
+  .btn.big{width:100%;min-height:64px;font-size:26px;letter-spacing:1px}
+  .btn.small{min-height:52px;padding:0 16px;font-size:16px;background:linear-gradient(#5a68b8,#3a468a);color:#fff;box-shadow:0 4px 0 #1f2756}
+  .btn.small:active{box-shadow:0 1px 0 #1f2756}
+  .btn.ghost{background:rgba(255,255,255,.1);box-shadow:none;color:#c8d0f0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+  .row .btn{flex:1;min-width:90px}
+  .how{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.07);border-radius:16px;padding:12px;font-size:15px;line-height:1.35;color:#e6ebff;width:100%}
+  .num{flex:0 0 38px;height:38px;border-radius:50%;background:#ffd24a;color:#2a1c00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .opt{appearance:none;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:18px;display:flex;gap:12px;align-items:center;width:100%;
+       padding:8px 12px 8px 6px;text-align:left;color:#fff;font:inherit;min-height:116px;cursor:pointer;touch-action:manipulation}
+  .opt:active{background:rgba(255,210,74,.2);border-color:#ffd24a}
+  .opt canvas{flex:0 0 auto}
+  .otext{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.3;color:#d8def6}
+  .otext b{font-size:19px;color:#fff}
+  .otext .small{font-size:12px;color:#8fa0d8;font-weight:700}
+  .urow{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 10px 6px 4px;font-size:13px;color:#c8d0f0}
+  .urow.locked{opacity:.55}
+  .utext{display:flex;flex-direction:column;gap:2px}.utext b{color:#fff;font-size:15px}
+  .bigscore{font-size:64px;font-weight:900;color:#fff;line-height:1}
+  .newbest{color:#ffd24a;font-weight:900;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<noscript>This game needs JavaScript. It is a card game; it is not that deep.</noscript>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
