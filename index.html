@@ -64,9 +64,18 @@
 <canvas id="c"></canvas>
 <div id="ui"></div>
 <noscript>This game needs JavaScript. It is a card game; it is not that deep.</noscript>
-<script src="js/data.js"></script>
-<script src="js/art.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/game.js"></script>
+<script>
+/* load scripts in order, retrying on transient network/CDN errors */
+(function(){
+  var files=['js/data.js','js/art.js','js/audio.js','js/game.js'],i=0;
+  function load(tries){
+    var s=document.createElement('script');s.async=false;s.src=files[i]+(tries?'?r='+tries:'');
+    s.onload=function(){i++;if(i<files.length)load(0);};
+    s.onerror=function(){if(tries<4)setTimeout(function(){load(tries+1)},400*(tries+1));else document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center">Could not load the game. Check your connection and reload.</p>');};
+    document.body.appendChild(s);
+  }
+  load(0);
+})();
+</script>
 </body>
 </html>
